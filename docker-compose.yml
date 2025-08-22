@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: retro_system
+      MYSQL_USER: retro_user
+      MYSQL_PASSWORD: retro_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - retro_network
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Redis for Django Channels and caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - retro_network
+
+  # phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: retro_user
+      PMA_PASSWORD: retro_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - retro_network
+
+  # Django Backend
+  backend:
+    build: ./backend
+    environment:
+      - DEBUG=1
+      - DJANGO_SETTINGS_MODULE=retro_system.settings
+      - MYSQL_DATABASE=retro_system
+      - MYSQL_USER=retro_user
+      - MYSQL_PASSWORD=retro_password
+      - MYSQL_HOST=db
+      - MYSQL_PORT=3306
+      - REDIS_URL=redis://redis:6379/0
+      - ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+    volumes:
+      - ./backend:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - retro_network
+    command: python manage.py runserver 0.0.0.0:8000
+
+  # React Frontend
+  frontend:
+    build: ./frontend
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - retro_network
+    command: npm start
+
+volumes:
+  mysql_data:
+  static_volume:
+  media_volume:
+
+networks:
+  retro_network:
+    driver: bridge 
