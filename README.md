@@ -16,7 +16,7 @@ Achieved a **60% reduction in response times** (from 2.1s down to 0.8s) by optim
 
 - **Real-time Collaboration:** WebSocket support via Django Channels for live updates during retrospective sessions.
 - **Team & Board Management:** Create teams, boards, and notes with full CRUD operations.
-- **Authentication:** Secure user authentication using Django Allauth.
+- **Authentication:** Secure custom-user authentication using Django REST Framework token auth.
 - **Redis Caching:** High-performance caching layer for frequently accessed data.
 - **REST API:** Clean, well-documented RESTful API with Django REST Framework.
 - **Dockerised:** Full Docker Compose setup for both development and production environments.
@@ -28,11 +28,11 @@ Achieved a **60% reduction in response times** (from 2.1s down to 0.8s) by optim
 | Layer | Technology |
 |-------|-----------|
 | **Backend** | Python, Django 4.2+, Django REST Framework |
-| **Frontend** | React, TypeScript, Tailwind CSS |
+| **Frontend** | React 18, TypeScript, Material UI, React Query, Axios |
 | **Database** | MySQL |
 | **Caching** | Redis |
 | **Real-time** | Django Channels, Channels Redis |
-| **Auth** | Django Allauth |
+| **Auth** | Django REST Framework token auth, custom Django user model |
 | **Containerisation** | Docker, Docker Compose |
 | **Server** | Gunicorn |
 
@@ -93,6 +93,12 @@ Retro/
 ├── docker-compose.prod.yml    # Production config
 └── README.md
 ```
+
+---
+
+## License
+
+No LICENSE file is currently included. Suggested license: MIT.
 
 ---
 

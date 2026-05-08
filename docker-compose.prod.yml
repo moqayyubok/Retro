@@ -5,14 +5,14 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-stock_system}
-      MYSQL_USER: ${MYSQL_USER:-stock_user}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-stock_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-retro_system}
+      MYSQL_USER: ${MYSQL_USER:-retro_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-retro_password}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
     volumes:
       - mysql_data:/var/lib/mysql
     networks:
-      - stock_network
+      - retro_network
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password
 
@@ -22,15 +22,15 @@ services:
     environment:
       PMA_HOST: db
       PMA_PORT: 3306
-      PMA_USER: ${MYSQL_USER:-stock_user}
-      PMA_PASSWORD: ${MYSQL_PASSWORD:-stock_password}
+      PMA_USER: ${MYSQL_USER:-retro_user}
+      PMA_PASSWORD: ${MYSQL_PASSWORD:-retro_password}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
     ports:
       - "8080:80"
     depends_on:
       - db
     networks:
-      - stock_network
+      - retro_network
     restart: unless-stopped
 
   # Django Backend
@@ -38,8 +38,8 @@ services:
     build: ./backend
     environment:
       - DEBUG=0
-      - DJANGO_SETTINGS_MODULE=stock_system.settings
-      - DATABASE_URL=mysql://${MYSQL_USER:-stock_user}:${MYSQL_PASSWORD:-stock_password}@db:3306/${MYSQL_DATABASE:-stock_system}
+      - DJANGO_SETTINGS_MODULE=retro_system.settings
+      - DATABASE_URL=mysql://${MYSQL_USER:-retro_user}:${MYSQL_PASSWORD:-retro_password}@db:3306/${MYSQL_DATABASE:-retro_system}
       - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1}
       - SECRET_KEY=${SECRET_KEY}
     volumes:
@@ -48,14 +48,14 @@ services:
     depends_on:
       - db
     networks:
-      - stock_network
+      - retro_network
     restart: unless-stopped
 
   # React Frontend (Production Build)
   frontend:
     build: ./frontend
     networks:
-      - stock_network
+      - retro_network
     restart: unless-stopped
 
 volumes:
@@ -64,5 +64,5 @@ volumes:
   media_volume:
 
 networks:
-  stock_network:
-    driver: bridge 
+  retro_network:
+    driver: bridge
